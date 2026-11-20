@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kukkupallo">
+<meta name="theme-color" content="#0b1020">
+<title>Kukkupallo — Lentomatka-klassikko</title>
+
+<!-- Inline SVG Favicon & Apple Touch Icon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2316223e%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230b1020%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23bg)%22%2F%3E%3Crect%20x%3D%2274%22%20y%3D%2298%22%20width%3D%22168%22%20height%3D%22104%22%20rx%3D%2222%22%20fill%3D%22%23fbbf24%22%2F%3E%3Crect%20x%3D%22270%22%20y%3D%2298%22%20width%3D%22168%22%20height%3D%22104%22%20rx%3D%2222%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22226%22%20width%3D%22168%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%2334d399%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22398%22%20r%3D%2244%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2214%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%230b1020%22%2F%3E%3Crect%20x%3D%2274%22%20y%3D%2298%22%20width%3D%22168%22%20height%3D%22104%22%20rx%3D%2222%22%20fill%3D%22%23fbbf24%22%2F%3E%3Crect%20x%3D%22270%22%20y%3D%2298%22%20width%3D%22168%22%20height%3D%22104%22%20rx%3D%2222%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22226%22%20width%3D%22168%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%2334d399%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22398%22%20r%3D%2244%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2214%22%2F%3E%3C%2Fsvg%3E">
+
+<!-- Inline PWA Web App Manifest (standalone koko näyttö kotinäytöltä avattaessa) -->
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Kukkupallo%22%2C%22short_name%22%3A%22Kukkupallo%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230b1020%22%2C%22theme_color%22%3A%22%230b1020%22%7D">
+
+<style>
+  :root {
+    --bg-deep: #0b1020;
+    --bg-board: #0d1526;
+    --panel-bg: rgba(15, 23, 42, 0.94);
+    --panel-border: rgba(148, 163, 184, 0.2);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-cyan: #38bdf8;
+    --accent-gold: #fbbf24;
+    --accent-rose: #fb7185;
+    --accent-emerald: #34d399;
+    --accent-orange: #fb923c;
+    --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.6);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at 50% 0%, #16223e 0%, var(--bg-deep) 85%);
+    font-family: var(--font-ui);
+    color: var(--text-main);
+  }
+
+  /* CSS-pohjainen koko näytön tila (toimii myös iframessa ja iOS Safarissa) */
+  html.pseudo-fullscreen,
+  html.pseudo-fullscreen body {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    z-index: 9999;
+  }
+
+  /* Pääsäiliö */
+  #app {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-left: calc(8px + env(safe-area-inset-left));
+    padding-right: calc(8px + env(safe-area-inset-right));
+    gap: 8px;
+  }
+
+  html.pseudo-fullscreen #app,
+  :fullscreen #app,
+  :-webkit-full-screen #app {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    gap: 0;
+    position: relative;
+  }
+
+  /* Poistetaan 440px leveysraja ja reunamarginaalit koko näytön tilassa */
+  html.pseudo-fullscreen #board-wrapper,
+  :fullscreen #board-wrapper,
+  :-webkit-full-screen #board-wrapper {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  html.pseudo-fullscreen canvas,
+  :fullscreen canvas,
+  :-webkit-full-screen canvas {
+    border-radius: 0;
+    border-top: none;
+    border-bottom: none;
+  }
+
+  html.pseudo-fullscreen #hud-top,
+  :fullscreen #hud-top,
+  :-webkit-full-screen #hud-top {
+    position: fixed;
+    top: calc(6px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: calc(100vw - 12px);
+    padding: 5px 10px;
+    background: rgba(15, 23, 42, 0.84);
+    border-radius: 12px;
+  }
+
+  html.pseudo-fullscreen .action-bar-btns,
+  :fullscreen .action-bar-btns,
+  :-webkit-full-screen .action-bar-btns {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: calc(100vw - 16px);
+    z-index: 25;
+  }
+
+  html.pseudo-fullscreen #hud-bottom,
+  :fullscreen #hud-bottom,
+  :-webkit-full-screen #hud-bottom {
+    display: none;
+  }
+
+  /* Yläpalkki (HUD) */
+  #hud-top {
+    width: 100%;
+    max-width: 440px;
+    flex-shrink: 0;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    z-index: 15;
+  }
+
+  .stat-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: nowrap;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 48px;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-main);
+    transition: transform 0.2s ease, text-shadow 0.2s ease, color 0.2s ease;
+  }
+
+  .stat-val.cyan { color: var(--accent-cyan); }
+  .stat-val.gold { color: var(--accent-gold); }
+  .stat-val.emerald { color: var(--accent-emerald); }
+
+  .stat-val.best-pop {
+    transform: scale(1.22);
+    color: #fef08a;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  button.icon-btn {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--text-main);
+    background: rgba(30, 41, 59, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    min-width: 38px;
+    min-height: 36px;
+    padding: 6px 9px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  button.icon-btn:hover {
+    background: rgba(51, 65, 85, 0.96);
+    border-color: rgba(148, 163, 184, 0.5);
+  }
+
+  button.icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  button.icon-btn.active-fs {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+
+  /* Pelikentän kehys */
+  #board-wrapper {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 440px;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 20px;
+    background: var(--bg-board);
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    box-shadow: var(--shadow-lg);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Kiinteä ohjainpalkki heti yläpalkin alla (näkyy aina myös Google Sites -upotuksessa) */
+  .action-bar-btns {
+    width: 100%;
+    max-width: 440px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 6px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+  }
+
+  button.speed-btn {
+    flex: 1;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--text-main);
+    background: rgba(30, 41, 59, 0.96);
+    border: 1.5px solid rgba(148, 163, 184, 0.42);
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  button.speed-btn:hover {
+    background: rgba(51, 65, 85, 0.98);
+  }
+
+  button.speed-btn.active-fast {
+    background: rgba(12, 74, 110, 0.98);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+
+  button.recall-btn {
+    flex: 1;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: #fecdd3;
+    background: rgba(76, 5, 25, 0.96);
+    border: 1.5px solid rgba(251, 113, 133, 0.65);
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  button.recall-btn:hover:not(:disabled) {
+    background: rgba(136, 19, 55, 0.98);
+    color: #ffffff;
+  }
+
+  button.recall-btn:disabled {
+    opacity: 0.42;
+    cursor: default;
+    border-color: rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.65);
+    color: var(--text-muted);
+  }
+
+  button.speed-btn:active,
+  button.recall-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  /* Alapalkki (Vihjeteksti) */
+  #hud-bottom {
+    width: 100%;
+    max-width: 440px;
+    flex-shrink: 0;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .hint-pill {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Modaali-ikkunat (Aloitus & Peli ohi) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 16, 32, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 30;
+  }
+
+  .modal-card {
+    background: #10192d;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 22px;
+    padding: 22px 18px;
+    width: 100%;
+    max-width: 348px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.93) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .flight-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .best-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(251, 191, 36, 0.15);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.48);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    margin: 2px 0 12px;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.16);
+  }
+
+  .new-record-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0b1020;
+    border: 2px solid #fef08a;
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 0.84rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 4px 0 10px;
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.48);
+    animation: recordPulse 1.3s ease-in-out infinite;
+  }
+
+  @keyframes recordPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .modal-card h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #ffffff 18%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .modal-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.46;
+    margin-bottom: 14px;
+  }
+
+  .legend-list {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dot-sample {
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+  }
+
+  button.primary-btn {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font-ui);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #05101f;
+    background: linear-gradient(135deg, #38bdf8, #34d399);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.34);
+    transition: transform 0.12s ease, filter 0.15s ease;
+    touch-action: manipulation;
+  }
+
+  button.primary-btn:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  button.primary-btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .summary-cell {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 10px 8px;
+  }
+
+  .s-num {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .s-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Yläpalkki (HUD) -->
+  <header id="hud-top">
+    <div class="stat-group">
+      <div class="stat-box">
+        <span class="stat-label">Kierros</span>
+        <span class="stat-val cyan" id="hud-round">1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Ennätys</span>
+        <span class="stat-val gold" id="hud-best">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Pallot</span>
+        <span class="stat-val emerald" id="hud-balls">1</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="Koko näyttö" aria-label="Koko näyttö" aria-pressed="false">
+        <span id="fs-icon">⛶</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-sound" title="Äänet päälle/pois" aria-label="Äänet">
+        <span id="sound-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Aina näkyvä ohjainpalkki heti yläpalkin alla -->
+  <div class="action-bar-btns" id="shoot-controls">
+    <button type="button" class="speed-btn" id="btn-speed">⏩ Nopeus: 1x</button>
+    <button type="button" class="recall-btn" id="btn-recall" disabled>⬇ Pudota pallot</button>
+  </div>
+
+  <!-- Pelikenttä -->
+  <main id="board-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Aloitusruutu -->
+    <div class="overlay" id="start-overlay">
+      <div class="modal-card">
+        <div class="flight-tag">✈ LENTOMATKA-KLASSIKKO</div>
+        <h1>KUKKUPALLO</h1>
+
+        <!-- Tallennettu ennätys näkyy, jos > 0 -->
+        <div class="best-pill hidden" id="start-best-pill">🏆 Ennätys: <span id="start-best-val">0</span></div>
+
+        <p class="modal-desc">
+          Riko laskeutuvat numeropalikat ennen kuin ne saavuttavat punaisen vaararajan.
+        </p>
+
+        <div class="legend-list">
+          <div class="legend-row">
+            <span class="dot-sample" style="background:#f59e0b;color:#0f172a;">5</span>
+            <span>Numero kertoo montako osumaa palikka kestää</span>
+          </div>
+          <div class="legend-row">
+            <span class="dot-sample" style="border:2px solid #34d399;color:#34d399;border-radius:50%;">+1</span>
+            <span>Kerää satunnaisia +1-pallorenkaita lisäpalloiksi</span>
+          </div>
+          <div class="legend-row">
+            <span class="dot-sample" style="background:#fbbf24;color:#0f172a;">🔥</span>
+            <span>Alle 16° matala Kukkupallo-kulma joka toisella laukauksella</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="btn-play">Pelaa</button>
+      </div>
+    </div>
+
+    <!-- Peli ohi -ruutu -->
+    <div class="overlay hidden" id="gameover-overlay">
+      <div class="modal-card">
+        <div class="flight-tag" style="color:#fda4af;border-color:rgba(251,113,133,0.4);background:rgba(251,113,133,0.14);">
+          VAARARAJA YLITETTY
+        </div>
+        <h1>Peli ohi!</h1>
+
+        <!-- Kultainen merkki uuden ennätyksen syntyessä -->
+        <div class="new-record-badge hidden" id="go-new-record">🏆 UUSI ENNÄTYS!</div>
+
+        <p class="modal-desc" id="gameover-subtitle">
+          Palikat ehtivät alarajaan asti.
+        </p>
+
+        <div class="summary-grid">
+          <div class="summary-cell">
+            <div class="s-num" style="color:var(--accent-cyan);" id="go-round">1</div>
+            <div class="s-lbl">Kierros</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-num" style="color:var(--accent-gold);" id="go-best">1</div>
+            <div class="s-lbl">Ennätys</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-num" style="color:var(--accent-emerald);" id="go-balls">1</div>
+            <div class="s-lbl">Pallot</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-num" style="color:#ffffff;" id="go-broken">0</div>
+            <div class="s-lbl">Rikotut</div>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="btn-restart">Pelaa uudelleen</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Alapalkki (Vihjeteksti) -->
+  <footer id="hud-bottom">
+    <div class="hint-pill" id="status-hint">
+      Vedä tai napauta tähdätäksesi
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. WEB AUDIO API -ÄÄNIMOOTTORI (EI ULKOISIA ÄÄNITIEDOSTOJA)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.comboStep = 0;
+    }
+
+    init() {
+      try {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      } catch (_) {}
+    }
+
+    resetCombo() {
+      this.comboStep = 0;
+    }
+
+    playWallBounce() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(195, now);
+      osc.frequency.exponentialRampToValueAtTime(125, now + 0.04);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    playBlockHit() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const semitone = Math.min(22, this.comboStep * 0.6);
+      this.comboStep++;
+      const freq = 320 * Math.pow(2, semitone / 12);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.1, now + 0.05);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    }
+
+    playBlockBreak() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [523.25, 783.99].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.025;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.32, t + 0.1);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.105, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.13);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      });
+    }
+
+    playPickup() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [659.25, 987.77, 1318.5].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.038;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.17);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.18);
+      });
+    }
+
+    playKukkupallo() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [440.0, 554.37, 659.25, 880.0].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+        const t = now + idx * 0.042;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.08, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
+    }
+
+    playTaisteleLeksa() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [587.33, 880.0].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.04, t + 0.16);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    }
+
+    playBoardClear() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      const subOsc = this.ctx.createOscillator();
+      const subGain = this.ctx.createGain();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(150, now);
+      subOsc.frequency.exponentialRampToValueAtTime(32, now + 0.56);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+      subGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.6);
+      subOsc.connect(subGain);
+      subGain.connect(this.ctx.destination);
+      subOsc.start(now);
+      subOsc.stop(now + 0.62);
+
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.45);
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1000, now);
+      filter.frequency.exponentialRampToValueAtTime(140, now + 0.42);
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.22, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(this.ctx.destination);
+      noise.start(now);
+
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + 0.08 + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+    }
+
+    playGameOver() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [392.0, 349.23, 311.13, 261.63].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.11;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  // =========================================================================
+  // 2. PELIKENTÄN VAKIOT & GEOMETRIA
+  // =========================================================================
+  const LOGIC_W = 420;
+  const LOGIC_H = 640;
+  const COLS = 7;
+  const VISIBLE_ROWS = 9;
+  const GRID_PAD_X = 12;
+  const GRID_TOP_Y = 22;
+  const CELL_W = (LOGIC_W - GRID_PAD_X * 2) / COLS;
+  const CELL_H = 54;
+  const BLOCK_GAP = 5;
+  const DANGER_Y = GRID_TOP_Y + VISIBLE_ROWS * CELL_H;      // 508
+  const FLOOR_Y = LOGIC_H - 38;                             // 602
+  const BALL_RADIUS = 7.5;
+  const BALL_SPEED = 490;                                   // Rauhallinen 1x perusnopeus (px/s)
+  const FIRE_INTERVAL = 0.085;                              // Palloväli sarjatulessa
+  const MIN_ANGLE_RAD = (4 * Math.PI) / 180;                // 4° minimikulma
+  const KUKKUPALLO_ANGLE_RAD = (16 * Math.PI) / 180;        // Alle 16° = Kukkupallo
+  const KUKKUPALLO_LOCKED_MIN_RAD = (16.5 * Math.PI) / 180; // 16.5° lukitus joka toisella vuorolla
+  const BRICK_AREA_Y = DANGER_Y - 12;
+  const BEST_STORAGE_KEY = 'kukkupallo_best_score';
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrapper = document.getElementById('board-wrapper');
+
+  const ui = {
+    round: document.getElementById('hud-round'),
+    best: document.getElementById('hud-best'),
+    balls: document.getElementById('hud-balls'),
+    btnFullscreen: document.getElementById('btn-fullscreen'),
+    fsIcon: document.getElementById('fs-icon'),
+    btnSound: document.getElementById('btn-sound'),
+    soundIcon: document.getElementById('sound-icon'),
+    startOverlay: document.getElementById('start-overlay'),
+    startBestPill: document.getElementById('start-best-pill'),
+    startBestVal: document.getElementById('start-best-val'),
+    gameoverOverlay: document.getElementById('gameover-overlay'),
+    btnPlay: document.getElementById('btn-play'),
+    btnRestart: document.getElementById('btn-restart'),
+    goNewRecord: document.getElementById('go-new-record'),
+    goRound: document.getElementById('go-round'),
+    goBest: document.getElementById('go-best'),
+    goBalls: document.getElementById('go-balls'),
+    goBroken: document.getElementById('go-broken'),
+    gameoverSubtitle: document.getElementById('gameover-subtitle'),
+    statusHint: document.getElementById('status-hint'),
+    shootControls: document.getElementById('shoot-controls'),
+    btnSpeed: document.getElementById('btn-speed'),
+    btnRecall: document.getElementById('btn-recall')
+  };
+
+  // =========================================================================
+  // 3. PELIN TILA & LOCALSTORAGE-ENNÄTYS
+  // =========================================================================
+  function loadBestScore() {
+    try {
+      const raw = window.localStorage.getItem(BEST_STORAGE_KEY);
+      const parsed = parseInt(raw || '0', 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBestScore(val) {
+    try {
+      window.localStorage.setItem(BEST_STORAGE_KEY, String(val));
+    } catch (_) {}
+  }
+
+  const state = {
+    phase: 'START', // 'START' | 'AIMING' | 'SHOOTING' | 'SHIFTING' | 'GAMEOVER'
+    round: 1,
+    best: loadBestScore(),
+    bestAtGameStart: 0,
+    isNewRecord: false,
+    totalBalls: 1,
+    brokenCount: 0,
+    speedMult: 1, // 1 tai 3
+    launchX: LOGIC_W * 0.5,
+    nextLaunchX: null,
+    isDragging: false,
+    activePointerId: null,
+    dragStart: { x: 0, y: 0 },
+    aimAngle: -Math.PI / 2,
+    aimValid: false,
+    kukkupalloLocked: false,
+    tryingLockedKukkupallo: false,
+    ballsToFire: 0,
+    turnTotalBalls: 1,
+    ballsReturned: 0,
+    fireTimer: 0,
+    fireAngle: -Math.PI / 2,
+    recalling: false,
+    lastBallSoloTimer: 0,
+    leksaTriggeredThisTurn: false,
+    boardClearedThisTurn: false,
+    blocks: [],
+    pickups: [],
+    balls: [],
+    particles: [],
+    shockwaves: [],
+    popups: [],
+    kukkupalloBanner: null,
+    riskBanner: null,
+    leksaBanner: null,
+    clearBanner: null,
+    screenFlash: 0,
+    shiftProgress: 1,
+    shakeTime: 0,
+    shakeMag: 0
+  };
+
+  let bestPopTimeout = null;
+
+  function syncBestRecord(currentRound) {
+    if (currentRound > state.best) {
+      state.best = currentRound;
+      saveBestScore(state.best);
+      if (currentRound > state.bestAtGameStart) {
+        state.isNewRecord = true;
+      }
+      ui.best.classList.add('best-pop');
+      clearTimeout(bestPopTimeout);
+      bestPopTimeout = setTimeout(() => {
+        ui.best.classList.remove('best-pop');
+      }, 360);
+    }
+  }
+
+  function updateStartBestDisplay() {
+    if (state.best > 0) {
+      ui.startBestVal.textContent = String(state.best);
+      ui.startBestPill.classList.remove('hidden');
+    } else {
+      ui.startBestPill.classList.add('hidden');
+    }
+  }
+
+  // =========================================================================
+  // 4. RESPONSIIVINEN CANVAS-SKAALAUS & KOKO NÄYTTÖ (FULLSCREEN)
+  // =========================================================================
+  function resizeCanvas() {
+    const rect = wrapper.getBoundingClientRect();
+    const aspect = LOGIC_W / LOGIC_H;
+    let targetW = rect.width || Math.min(window.innerWidth - 16, 420);
+    let targetH = rect.height || Math.min(window.innerHeight - 120, 640);
+
+    if (targetW / targetH > aspect) {
+      targetW = targetH * aspect;
+    } else {
+      targetH = targetW / aspect;
+    }
+
+    targetW = Math.max(220, targetW);
+    targetH = Math.max(335, targetH);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = `${Math.floor(targetW)}px`;
+    canvas.style.height = `${Math.floor(targetH)}px`;
+    canvas.width = Math.floor(LOGIC_W * dpr);
+    canvas.height = Math.floor(LOGIC_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function isNativeFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function isFullscreenActive() {
+    return isNativeFullscreen() || document.documentElement.classList.contains('pseudo-fullscreen');
+  }
+
+  function updateFullscreenUI() {
+    const active = isFullscreenActive();
+    ui.fsIcon.textContent = active ? '⤡' : '⛶';
+    ui.btnFullscreen.classList.toggle('active-fs', active);
+    ui.btnFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+    ui.btnFullscreen.title = active ? 'Poistu koko näytöstä' : 'Koko näyttö';
+    resizeCanvas();
+    requestAnimationFrame(resizeCanvas);
+    setTimeout(resizeCanvas, 90);
+  }
+
+  async function toggleFullscreen() {
+    const docEl = document.documentElement;
+
+    if (isNativeFullscreen()) {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (_) {
+        docEl.classList.remove('pseudo-fullscreen');
+      }
+      updateFullscreenUI();
+      return;
+    }
+
+    if (docEl.classList.contains('pseudo-fullscreen')) {
+      docEl.classList.remove('pseudo-fullscreen');
+      updateFullscreenUI();
+      return;
+    }
+
+    const canNativeFs = document.fullscreenEnabled !== false &&
+      (typeof docEl.requestFullscreen === 'function' || typeof docEl.webkitRequestFullscreen === 'function');
+
+    if (canNativeFs) {
+      try {
+        if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+        updateFullscreenUI();
+        return;
+      } catch (_) {
+        // Esim. Google Sites -upotus tai iOS Safari -> CSS-koko näyttö
+      }
+    }
+
+    docEl.classList.add('pseudo-fullscreen');
+    updateFullscreenUI();
+  }
+
+  document.addEventListener('fullscreenchange', updateFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+  resizeCanvas();
+
+  // =========================================================================
+  // 5. RUUDUKKO, PALIKAT & MALTILLISESTI NOUSEVA VAIKEUSTASO
+  // =========================================================================
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+  }
+
+  function blockRect(block) {
+    const drawRow = block.prevRow + (block.row - block.prevRow) * easeOutCubic(state.shiftProgress);
+    const w = CELL_W - BLOCK_GAP;
+    const h = CELL_H - BLOCK_GAP;
+    const x = GRID_PAD_X + block.col * CELL_W + BLOCK_GAP * 0.5;
+    const y = GRID_TOP_Y + drawRow * CELL_H + BLOCK_GAP * 0.5;
+    return { x, y, w, h };
+  }
+
+  function pickupPos(p) {
+    const drawRow = p.prevRow + (p.row - p.prevRow) * easeOutCubic(state.shiftProgress);
+    return {
+      x: GRID_PAD_X + (p.col + 0.5) * CELL_W,
+      y: GRID_TOP_Y + (drawRow + 0.5) * CELL_H
+    };
+  }
+
+  function spawnRow(roundNum, targetRow = 0, immediate = false) {
+    const cols = Array.from({ length: COLS }, (_, i) => i);
+    for (let i = cols.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cols[i], cols[j]] = [cols[j], cols[i]];
+    }
+
+    const prevR = immediate ? targetRow : targetRow - 1;
+    let cursor = 0;
+
+    // Satunnaiset +1-lisäpallorenkaat (taattu 1. kierroksella, sen jälkeen ~55 % per rivi)
+    if (roundNum === 1 || Math.random() < 0.55) {
+      const plusCol = cols[cursor++];
+      state.pickups.push({
+        col: plusCol,
+        row: targetRow,
+        prevRow: prevR,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Maltillisesti kasvava vaikeustaso:
+    // Kierrokset 1-4: 1-2 palikkaa
+    // Kierrokset 5-10: 2-3 palikkaa (2x-kestävät alkaa kierroksesta 7)
+    // Myöhemmin: 2-4 palikkaa ja harvinaiset 2.5x-panssaripalikat
+    let blockCount = 1;
+    let doubleHpChance = 0;
+    let armorHpChance = 0;
+
+    if (roundNum <= 4) {
+      blockCount = 1 + Math.floor(Math.random() * 2);
+    } else if (roundNum <= 10) {
+      blockCount = 2 + Math.floor(Math.random() * 2);
+      if (roundNum >= 7) {
+        doubleHpChance = 0.08 + ((roundNum - 7) / 3) * 0.08;
+      }
+    } else {
+      blockCount = 2 + Math.floor(Math.random() * 3);
+      doubleHpChance = Math.min(0.28, 0.16 + (roundNum - 11) * 0.012);
+      if (roundNum >= 14) {
+        armorHpChance = Math.min(0.12, 0.04 + (roundNum - 14) * 0.008);
+      }
+    }
+
+    blockCount = Math.min(COLS - cursor, blockCount);
+
+    for (let i = 0; i < blockCount; i++) {
+      const c = cols[cursor++];
+      const roll = Math.random();
+      let hp = roundNum;
+      let isArmor = false;
+
+      if (armorHpChance > 0 && roll < armorHpChance) {
+        hp = Math.ceil(roundNum * 2.5);
+        isArmor = true;
+      } else if (doubleHpChance > 0 && roll < armorHpChance + doubleHpChance) {
+        hp = roundNum * 2;
+      }
+
+      state.blocks.push({
+        col: c,
+        row: targetRow,
+        prevRow: prevR,
+        hp,
+        maxHp: hp,
+        isArmor,
+        hitFlash: 0
+      });
+    }
+  }
+
+  function startNewGame() {
+    sfx.init();
+    state.round = 1;
+    state.bestAtGameStart = state.best;
+    state.isNewRecord = false;
+    state.totalBalls = 1;
+    state.brokenCount = 0;
+    state.speedMult = 1;
+    state.launchX = LOGIC_W * 0.5;
+    state.nextLaunchX = null;
+    state.blocks = [];
+    state.pickups = [];
+    state.balls = [];
+    state.particles = [];
+    state.shockwaves = [];
+    state.popups = [];
+    state.kukkupalloBanner = null;
+    state.riskBanner = null;
+    state.leksaBanner = null;
+    state.clearBanner = null;
+    state.screenFlash = 0;
+    state.isDragging = false;
+    state.activePointerId = null;
+    state.aimValid = false;
+    state.kukkupalloLocked = false;
+    state.tryingLockedKukkupallo = false;
+    state.recalling = false;
+    state.lastBallSoloTimer = 0;
+    state.leksaTriggeredThisTurn = false;
+    state.boardClearedThisTurn = false;
+    state.shiftProgress = 1;
+
+    syncBestRecord(state.round);
+
+    // Heti valmis tähtäämään (AIMING)
+    spawnRow(1, 0, true);
+    state.phase = 'AIMING';
+
+    ui.startOverlay.classList.add('hidden');
+    ui.gameoverOverlay.classList.add('hidden');
+    resizeCanvas();
+    updateHUD();
+  }
+
+  function beginShiftDown() {
+    state.phase = 'SHIFTING';
+    state.shiftProgress = 0;
+    state.recalling = false;
+
+    for (const b of state.blocks) {
+      b.prevRow = b.row;
+      b.row += 1;
+    }
+    for (const p of state.pickups) {
+      p.prevRow = p.row;
+      p.row += 1;
+    }
+
+    spawnRow(state.round, 0, false);
+    updateHUD();
+  }
+
+  function finishShiftDown() {
+    state.shiftProgress = 1;
+    state.pickups = state.pickups.filter(p => p.row < VISIBLE_ROWS);
+
+    const reachedBottom = state.blocks.some(b => b.row >= VISIBLE_ROWS);
+    if (reachedBottom) {
+      triggerGameOver();
+    } else {
+      state.phase = 'AIMING';
+      // Jos pelaajalla on vain 1 pallo ja palikka on jo lähellä alarajaa (rivi >= 6), kannustetaan heti!
+      const blockNearDanger = state.blocks.some(b => b.row >= VISIBLE_ROWS - 3);
+      if (state.totalBalls === 1 && blockNearDanger) {
+        triggerTaisteleLeksa();
+      }
+      updateHUD();
+    }
+  }
+
+  function triggerGameOver() {
+    state.phase = 'GAMEOVER';
+    state.isDragging = false;
+    state.activePointerId = null;
+    sfx.playGameOver();
+
+    syncBestRecord(state.round);
+    updateStartBestDisplay();
+
+    ui.goRound.textContent = String(state.round);
+    ui.goBest.textContent = String(state.best);
+    ui.goBalls.textContent = String(state.totalBalls);
+    ui.goBroken.textContent = String(state.brokenCount);
+
+    if (state.isNewRecord) {
+      ui.goNewRecord.classList.remove('hidden');
+      ui.gameoverSubtitle.textContent = `Upea suoritus! Pääsit kierrokselle ${state.round}.`;
+    } else {
+      ui.goNewRecord.classList.add('hidden');
+      ui.gameoverSubtitle.textContent = 'Palikat ehtivät alarajaan asti.';
+    }
+
+    ui.gameoverOverlay.classList.remove('hidden');
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 6. VÄRIT, PARTIKKELIT & ERIKOISBANNERIT
+  // =========================================================================
+  function getBlockPalette(hp, isArmor) {
+    if (isArmor) {
+      return {
+        fillTop: '#c084fc',
+        fillBottom: '#7e22ce',
+        border: 'rgba(243, 232, 255, 0.72)',
+        text: '#ffffff'
+      };
+    }
+    const ratio = Math.min(1, Math.log10(Math.max(1, hp)) / 2.15);
+    const hue = Math.round(198 - ratio * 195);
+    const sat = Math.round(86 + ratio * 8);
+    const light = Math.round(54 - ratio * 6);
+    return {
+      fillTop: `hsl(${hue}, ${sat}%, ${light + 7}%)`,
+      fillBottom: `hsl(${hue}, ${sat}%, ${light - 6}%)`,
+      border: `hsla(${hue}, 95%, 78%, 0.48)`,
+      text: hp > 35 ? '#ffffff' : '#07101f'
+    };
+  }
+
+  function spawnBlockParticles(x, y, w, h, color) {
+    for (let i = 0; i < 12; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 190;
+      state.particles.push({
+        x: x + w * (0.2 + Math.random() * 0.6),
+        y: y + h * (0.2 + Math.random() * 0.6),
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 35,
+        size: 3 + Math.random() * 4,
+        color,
+        life: 0.38 + Math.random() * 0.22,
+        maxLife: 0.6
+      });
+    }
+  }
+
+  function spawnPopup(x, y, text, color) {
+    state.popups.push({
+      x,
+      y,
+      text,
+      color,
+      life: 0.9,
+      maxLife: 0.9
+    });
+  }
+
+  function triggerVibrate(pattern) {
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
+  function triggerTaisteleLeksa() {
+    if (state.leksaTriggeredThisTurn) return;
+    state.leksaTriggeredThisTurn = true;
+    state.leksaBanner = {
+      life: 1.9,
+      maxLife: 1.9
+    };
+    state.shakeTime = Math.max(state.shakeTime, 0.22);
+    state.shakeMag = Math.max(state.shakeMag, 3.6);
+    triggerVibrate([45, 35, 75]);
+    sfx.playTaisteleLeksa();
+  }
+
+  function triggerBoardClearCelebration() {
+    if (state.boardClearedThisTurn) return;
+    state.boardClearedThisTurn = true;
+
+    sfx.playBoardClear();
+    triggerVibrate([120, 40, 220, 60, 300]);
+
+    state.shakeTime = 0.58;
+    state.shakeMag = 10;
+    state.screenFlash = 0.9;
+
+    const cx = LOGIC_W * 0.5;
+    const cy = GRID_TOP_Y + VISIBLE_ROWS * CELL_H * 0.45;
+
+    [
+      { color: '#fbbf24', maxR: 310, delay: 0 },
+      { color: '#38bdf8', maxR: 265, delay: 0.08 },
+      { color: '#34d399', maxR: 220, delay: 0.16 }
+    ].forEach(ring => {
+      state.shockwaves.push({
+        x: cx,
+        y: cy,
+        maxR: ring.maxR,
+        color: ring.color,
+        life: 0.75,
+        maxLife: 0.75,
+        delay: ring.delay
+      });
+    });
+
+    const colors = ['#fbbf24', '#38bdf8', '#34d399', '#fb7185', '#ffffff'];
+    for (let i = 0; i < 85; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 95 + Math.random() * 380;
+      state.particles.push({
+        x: cx + (Math.random() - 0.5) * 80,
+        y: cy + (Math.random() - 0.5) * 80,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 55,
+        size: 3 + Math.random() * 5.5,
+        color: colors[i % colors.length],
+        life: 0.65 + Math.random() * 0.45,
+        maxLife: 1.1
+      });
+    }
+
+    state.clearBanner = {
+      life: 1.85,
+      maxLife: 1.85
+    };
+  }
+
+  function isKukkupalloAngle(angle) {
+    return Math.abs(Math.sin(angle)) <= Math.sin(KUKKUPALLO_ANGLE_RAD) + 1e-4;
+  }
+
+  // =========================================================================
+  // 7. KOSKETUS- & HIIRIOHJAUS (POINTER + TOUCH + MOUSE)
+  // =========================================================================
+  function clientToLogic(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = LOGIC_W / rect.width;
+    const scaleY = LOGIC_H / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function clampAimAngle(rawAngle) {
+    let a = rawAngle;
+    const minRad = state.kukkupalloLocked ? KUKKUPALLO_LOCKED_MIN_RAD : MIN_ANGLE_RAD;
+    let triedLow = false;
+
+    if (a > 0) {
+      triedLow = true;
+      a = a < Math.PI * 0.5 ? -minRad : -Math.PI + minRad;
+    }
+    if (a > -minRad) {
+      triedLow = true;
+      a = -minRad;
+    }
+    if (a < -Math.PI + minRad) {
+      triedLow = true;
+      a = -Math.PI + minRad;
+    }
+
+    state.tryingLockedKukkupallo = state.kukkupalloLocked && triedLow;
+    return a;
+  }
+
+  function updateAimFromPoint(pt) {
+    const originX = state.launchX;
+    const originY = FLOOR_Y - BALL_RADIUS;
+
+    const pullDx = state.dragStart.x - pt.x;
+    const pullDy = state.dragStart.y - pt.y;
+    const pullDist = Math.hypot(pullDx, pullDy);
+
+    // Ritsaveto alaspäin ampuu vastakkaiseen suuntaan; muuten tähdätään suoraan kohti kosketusta/napautusta
+    if (pullDist > 18 && pullDy < -12) {
+      state.aimAngle = clampAimAngle(Math.atan2(pullDy, pullDx));
+    } else {
+      const dx = pt.x - originX;
+      const dy = pt.y - originY;
+      if (Math.hypot(dx, dy) < 4) {
+        state.aimAngle = -Math.PI / 2;
+        state.tryingLockedKukkupallo = false;
+      } else {
+        state.aimAngle = clampAimAngle(Math.atan2(dy, dx));
+      }
+    }
+    state.aimValid = true;
+  }
+
+  function beginAim(clientX, clientY) {
+    if (state.phase !== 'AIMING') return;
+    sfx.init();
+    const pt = clientToLogic(clientX, clientY);
+    state.isDragging = true;
+    state.dragStart = pt;
+    updateAimFromPoint(pt);
+  }
+
+  function moveAim(clientX, clientY) {
+    if (!state.isDragging || state.phase !== 'AIMING') return;
+    updateAimFromPoint(clientToLogic(clientX, clientY));
+  }
+
+  function endAim(clientX, clientY) {
+    if (!state.isDragging) return;
+    if (typeof clientX === 'number' && typeof clientY === 'number' && state.phase === 'AIMING') {
+      updateAimFromPoint(clientToLogic(clientX, clientY));
+    }
+    state.isDragging = false;
+    state.activePointerId = null;
+    if (state.phase === 'AIMING') {
+      const angle = state.aimValid ? state.aimAngle : -Math.PI / 2;
+      launchVolley(angle);
+    }
+  }
+
+  if (window.PointerEvent) {
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (state.phase !== 'AIMING') return;
+      e.preventDefault();
+      state.activePointerId = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      beginAim(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.isDragging || e.pointerId !== state.activePointerId) return;
+      e.preventDefault();
+      moveAim(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!state.isDragging || e.pointerId !== state.activePointerId) return;
+      e.preventDefault();
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      endAim(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === state.activePointerId) {
+        state.isDragging = false;
+        state.activePointerId = null;
+      }
+    });
+  } else {
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      beginAim(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => moveAim(e.clientX, e.clientY));
+    window.addEventListener('mouseup', (e) => endAim(e.clientX, e.clientY));
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        beginAim(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        moveAim(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches && e.changedTouches[0];
+      endAim(t ? t.clientX : undefined, t ? t.clientY : undefined);
+    }, { passive: false });
+  }
+
+  function launchVolley(angle) {
+    state.phase = 'SHOOTING';
+    state.aimValid = false;
+    state.tryingLockedKukkupallo = false;
+    state.fireAngle = angle;
+    state.turnTotalBalls = state.totalBalls;
+    state.ballsToFire = state.totalBalls;
+    state.ballsReturned = 0;
+    state.fireTimer = 0;
+    state.nextLaunchX = null;
+    state.recalling = false;
+    state.lastBallSoloTimer = 0;
+    state.leksaTriggeredThisTurn = false;
+    state.boardClearedThisTurn = false;
+    sfx.resetCombo();
+
+    if (!state.kukkupalloLocked && isKukkupalloAngle(angle)) {
+      // Kukkupallo käytetty -> seuraavalla liipaisulla lukittu 16.5°:een
+      state.kukkupalloLocked = true;
+      state.kukkupalloBanner = {
+        life: 1.55,
+        maxLife: 1.55
+      };
+      sfx.playKukkupallo();
+    } else {
+      // Normaali laukaus -> Kukkupallo vapautuu seuraavalle vuorolle
+      state.kukkupalloLocked = false;
+      // ~10 % todennäköisyys "Täysin tarpeeton riski" -bannerille
+      if (Math.random() < 0.1) {
+        state.riskBanner = {
+          life: 1.65,
+          maxLife: 1.65
+        };
+      }
+    }
+
+    spawnSingleBall();
+    updateHUD();
+  }
+
+  function spawnSingleBall() {
+    if (state.ballsToFire <= 0) return;
+    state.ballsToFire--;
+    state.balls.push({
+      x: state.launchX,
+      y: FLOOR_Y - BALL_RADIUS,
+      vx: Math.cos(state.fireAngle) * BALL_SPEED,
+      vy: Math.sin(state.fireAngle) * BALL_SPEED,
+      trail: [],
+      returning: false
+    });
+  }
+
+  function recallBalls() {
+    if (state.phase !== 'SHOOTING' || state.recalling) return;
+    state.recalling = true;
+    state.ballsReturned += state.ballsToFire;
+    state.ballsToFire = 0;
+
+    for (const ball of state.balls) {
+      ball.returning = true;
+    }
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 8. FYSIIKKA, ALIASKEL (SUB-STEPPING) & TÖRMÄYKSET
+  // =========================================================================
+  function stepShooting(dt) {
+    const scaledDt = dt * state.speedMult;
+
+    if (state.ballsToFire > 0 && !state.recalling) {
+      state.fireTimer += scaledDt;
+      while (state.fireTimer >= FIRE_INTERVAL && state.ballsToFire > 0) {
+        state.fireTimer -= FIRE_INTERVAL;
+        spawnSingleBall();
+      }
+    }
+
+    // "💪 TAISTELE LEKSA! 💪" kun vain 1 pallo taistelee yksin palikka-alueella
+    if (
+      !state.leksaTriggeredThisTurn &&
+      !state.recalling &&
+      state.ballsToFire === 0 &&
+      state.balls.length === 1 &&
+      state.blocks.length > 0
+    ) {
+      const loneBall = state.balls[0];
+      const blockNearDanger = state.blocks.some(b => b.row >= VISIBLE_ROWS - 3);
+      if (loneBall.y < BRICK_AREA_Y && (state.turnTotalBalls >= 2 || blockNearDanger)) {
+        state.lastBallSoloTimer += scaledDt;
+        if (state.lastBallSoloTimer >= 0.45) {
+          triggerTaisteleLeksa();
+        }
+      } else {
+        state.lastBallSoloTimer = 0;
+      }
+    }
+
+    const minX = GRID_PAD_X + BALL_RADIUS;
+    const maxX = LOGIC_W - GRID_PAD_X - BALL_RADIUS;
+    const minY = GRID_TOP_Y + BALL_RADIUS;
+    const maxY = FLOOR_Y - BALL_RADIUS;
+
+    // Tiheä aliaskel estää pallojen läpimenon myös 3x-pikakelauksella
+    const MAX_STEP_DIST = BALL_RADIUS * 0.42;
+
+    for (let i = state.balls.length - 1; i >= 0; i--) {
+      const b = state.balls[i];
+
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 7) b.trail.shift();
+
+      if (b.returning) {
+        const targetX = state.nextLaunchX !== null ? state.nextLaunchX : b.x;
+        const targetY = maxY;
+        const dx = targetX - b.x;
+        const dy = targetY - b.y;
+        const dist = Math.hypot(dx, dy);
+        const pullSpeed = 1450 * scaledDt;
+        if (dist <= pullSpeed + 4) {
+          landBall(i, targetX);
+        } else {
+          b.x += (dx / dist) * pullSpeed;
+          b.y += (dy / dist) * pullSpeed;
+        }
+        continue;
+      }
+
+      const totalMove = BALL_SPEED * scaledDt;
+      const subSteps = Math.max(1, Math.ceil(totalMove / MAX_STEP_DIST));
+      const subDt = scaledDt / subSteps;
+      let landed = false;
+
+      for (let s = 0; s < subSteps; s++) {
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+
+        // Sivuseinät
+        if (b.x <= minX) {
+          b.x = minX;
+          b.vx = Math.abs(b.vx);
+          sfx.playWallBounce();
+        } else if (b.x >= maxX) {
+          b.x = maxX;
+          b.vx = -Math.abs(b.vx);
+          sfx.playWallBounce();
+        }
+
+        // Katto
+        if (b.y <= minY) {
+          b.y = minY;
+          b.vy = Math.abs(b.vy);
+          sfx.playWallBounce();
+        }
+
+        // Estetään ikuinen vaakapomppu säilyttäen 4° matalat laukaukset
+        if (Math.abs(b.vy) < 22) {
+          b.vy = (b.vy >= 0 ? 1 : -1) * 22;
+          const norm = Math.hypot(b.vx, b.vy);
+          b.vx = (b.vx / norm) * BALL_SPEED;
+          b.vy = (b.vy / norm) * BALL_SPEED;
+        }
+
+        // Lattia: ensimmäinen pudonnut pallo lukitsee seuraavan kierroksen lähtöpisteen
+        if (b.vy > 0 && b.y >= maxY) {
+          landBall(i, b.x);
+          landed = true;
+          break;
+        }
+
+        checkPickupsForBall(b);
+        checkBlocksForBall(b);
+      }
+
+      if (landed) continue;
+    }
+
+    if (state.ballsToFire === 0 && state.balls.length === 0) {
+      endVolleyTurn();
+    }
+  }
+
+  function landBall(ballIndex, landX) {
+    const clampedX = Math.max(GRID_PAD_X + 16, Math.min(LOGIC_W - GRID_PAD_X - 16, landX));
+    if (state.nextLaunchX === null) {
+      state.nextLaunchX = clampedX;
+    }
+    state.ballsReturned++;
+    state.balls.splice(ballIndex, 1);
+  }
+
+  function checkPickupsForBall(b) {
+    for (let i = state.pickups.length - 1; i >= 0; i--) {
+      const p = state.pickups[i];
+      const pos = pickupPos(p);
+      const dist = Math.hypot(b.x - pos.x, b.y - pos.y);
+      if (dist <= BALL_RADIUS + 13) {
+        sfx.playPickup();
+        state.totalBalls++;
+        spawnPopup(pos.x, pos.y - 10, '+1 PALLO', '#34d399');
+        spawnBlockParticles(pos.x - 9, pos.y - 9, 18, 18, '#34d399');
+        state.pickups.splice(i, 1);
+        updateHUD();
+      }
+    }
+  }
+
+  function damageBlock(block, amount) {
+    block.hp -= amount;
+    block.hitFlash = 1;
+
+    if (block.hp <= 0) {
+      const idx = state.blocks.indexOf(block);
+      if (idx !== -1) {
+        const r = blockRect(block);
+        const pal = getBlockPalette(block.maxHp, block.isArmor);
+        spawnBlockParticles(r.x, r.y, r.w, r.h, pal.fillTop);
+        state.blocks.splice(idx, 1);
+        state.brokenCount++;
+        sfx.playBlockBreak();
+        state.shakeTime = Math.max(state.shakeTime, 0.08);
+        state.shakeMag = Math.max(state.shakeMag, 2.2);
+
+        if (state.blocks.length === 0) {
+          triggerBoardClearCelebration();
+        }
+      }
+    } else {
+      sfx.playBlockHit();
+    }
+  }
+
+  function checkBlocksForBall(b) {
+    for (let i = state.blocks.length - 1; i >= 0; i--) {
+      const blk = state.blocks[i];
+      const r = blockRect(blk);
+
+      const closestX = Math.max(r.x, Math.min(b.x, r.x + r.w));
+      const closestY = Math.max(r.y, Math.min(b.y, r.y + r.h));
+      const dx = b.x - closestX;
+      const dy = b.y - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < BALL_RADIUS * BALL_RADIUS) {
+        const dist = Math.sqrt(distSq);
+        if (dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          b.x = closestX + nx * (BALL_RADIUS + 0.25);
+          b.y = closestY + ny * (BALL_RADIUS + 0.25);
+
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot < 0) {
+            b.vx -= 2 * dot * nx;
+            b.vy -= 2 * dot * ny;
+          }
+        } else {
+          b.vy = -b.vy;
+        }
+
+        damageBlock(blk, 1);
+        break;
+      }
+    }
+  }
+
+  function endVolleyTurn() {
+    if (state.nextLaunchX !== null) {
+      state.launchX = state.nextLaunchX;
+    }
+    state.round++;
+    syncBestRecord(state.round);
+    beginShiftDown();
+  }
+
+  // =========================================================================
+  // 9. TÄHTÄYSVIIVA (KATKEAA HETI ENSIMMÄISEEN SEINÄÄN, KATTOON TAI PALIKKAAN)
+  // =========================================================================
+  function traceAimRay(startX, startY, angle) {
+    const points = [{ x: startX, y: startY }];
+    let x = startX;
+    let y = startY;
+    const vx = Math.cos(angle);
+    const vy = Math.sin(angle);
+
+    const minX = GRID_PAD_X + BALL_RADIUS;
+    const maxX = LOGIC_W - GRID_PAD_X - BALL_RADIUS;
+    const minY = GRID_TOP_Y + BALL_RADIUS;
+    const step = 3.5;
+    const maxSteps = 320;
+
+    for (let s = 0; s < maxSteps; s++) {
+      x += vx * step;
+      y += vy * step;
+
+      if (x <= minX) {
+        points.push({ x: minX, y });
+        break;
+      } else if (x >= maxX) {
+        points.push({ x: maxX, y });
+        break;
+      }
+
+      if (y <= minY) {
+        points.push({ x, y: minY });
+        break;
+      }
+
+      let hitBlock = false;
+      for (const blk of state.blocks) {
+        const r = blockRect(blk);
+        const closestX = Math.max(r.x, Math.min(x, r.x + r.w));
+        const closestY = Math.max(r.y, Math.min(y, r.y + r.h));
+        const dx = x - closestX;
+        const dy = y - closestY;
+        if (dx * dx + dy * dy < BALL_RADIUS * BALL_RADIUS) {
+          hitBlock = true;
+          break;
+        }
+      }
+      if (hitBlock) {
+        points.push({ x, y });
+        break;
+      }
+    }
+
+    if (points.length === 1) {
+      points.push({ x, y });
+    }
+
+    return points;
+  }
+
+  // =========================================================================
+  // 10. PIIRTÄMINEN (CANVAS RENDER)
+  // =========================================================================
+  function roundRectPath(x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function render(nowSec) {
+    ctx.save();
+
+    if (state.shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * state.shakeMag * 2;
+      const sy = (Math.random() - 0.5) * state.shakeMag * 2;
+      ctx.translate(sx, sy);
+    }
+
+    // Tausta
+    ctx.fillStyle = '#0d1526';
+    ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+
+    // Hienovarainen ruudukko
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+    ctx.lineWidth = 1;
+    for (let c = 1; c < COLS; c++) {
+      const gx = GRID_PAD_X + c * CELL_W;
+      ctx.beginPath();
+      ctx.moveTo(gx, GRID_TOP_Y);
+      ctx.lineTo(gx, DANGER_Y);
+      ctx.stroke();
+    }
+    for (let r = 1; r < VISIBLE_ROWS; r++) {
+      const gy = GRID_TOP_Y + r * CELL_H;
+      ctx.beginPath();
+      ctx.moveTo(GRID_PAD_X, gy);
+      ctx.lineTo(LOGIC_W - GRID_PAD_X, gy);
+      ctx.stroke();
+    }
+
+    // Reunaseinät ja katto
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(GRID_PAD_X, FLOOR_Y);
+    ctx.lineTo(GRID_PAD_X, GRID_TOP_Y);
+    ctx.lineTo(LOGIC_W - GRID_PAD_X, GRID_TOP_Y);
+    ctx.lineTo(LOGIC_W - GRID_PAD_X, FLOOR_Y);
+    ctx.stroke();
+
+    // Punainen vaararaja
+    const dangerPulse = 0.35 + 0.22 * Math.sin(nowSec * 4.2);
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = `rgba(251, 113, 133, ${dangerPulse})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(GRID_PAD_X + 4, DANGER_Y);
+    ctx.lineTo(LOGIC_W - GRID_PAD_X - 4, DANGER_Y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Lattiaviiva
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(GRID_PAD_X, FLOOR_Y);
+    ctx.lineTo(LOGIC_W - GRID_PAD_X, FLOOR_Y);
+    ctx.stroke();
+
+    // +1-lisäpallorenkaat
+    for (const p of state.pickups) {
+      const pos = pickupPos(p);
+      const pulse = 1 + 0.12 * Math.sin(nowSec * 5 + p.pulse);
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.52)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12.5 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '800 10px ui-monospace, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('+1', 0, -15);
+      ctx.restore();
+    }
+
+    // Numeropalikat
+    for (const blk of state.blocks) {
+      const r = blockRect(blk);
+      const pal = getBlockPalette(blk.hp, blk.isArmor);
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+      grad.addColorStop(0, pal.fillTop);
+      grad.addColorStop(1, pal.fillBottom);
+
+      roundRectPath(r.x, r.y, r.w, r.h, 9);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.lineWidth = blk.isArmor ? 2.2 : 1.4;
+      ctx.strokeStyle = pal.border;
+      ctx.stroke();
+
+      if (blk.hitFlash > 0) {
+        roundRectPath(r.x, r.y, r.w, r.h, 9);
+        ctx.fillStyle = `rgba(255, 255, 255, ${blk.hitFlash * 0.55})`;
+        ctx.fill();
+      }
+
+      ctx.fillStyle = pal.text;
+      const fontSize = blk.hp >= 1000 ? 13 : blk.hp >= 100 ? 15 : 18;
+      ctx.font = `800 ${fontSize}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(blk.hp), r.x + r.w * 0.5, r.y + r.h * 0.5 + 1);
+      ctx.restore();
+    }
+
+    // Tähtäysapuviiva (katkeaa ensimmäiseen osumaan)
+    if (state.phase === 'AIMING' && state.isDragging && state.aimValid) {
+      const originX = state.launchX;
+      const originY = FLOOR_Y - BALL_RADIUS;
+      const rayPts = traceAimRay(originX, originY, state.aimAngle);
+      const lowAngle = !state.kukkupalloLocked && isKukkupalloAngle(state.aimAngle);
+
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -nowSec * 42;
+      ctx.lineWidth = lowAngle ? 3.2 : 2.3;
+      ctx.strokeStyle = lowAngle
+        ? `rgba(251, 191, 36, ${0.68 + 0.32 * Math.sin(nowSec * 18)})`
+        : 'rgba(125, 211, 252, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(rayPts[0].x, rayPts[0].y);
+      for (let i = 1; i < rayPts.length; i++) {
+        ctx.lineTo(rayPts[i].x, rayPts[i].y);
+      }
+      ctx.stroke();
+
+      const endPt = rayPts[rayPts.length - 1];
+      ctx.setLineDash([]);
+      ctx.fillStyle = lowAngle ? '#fbbf24' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(endPt.x, endPt.y, lowAngle ? 5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Täysin peittävä (100% opaakki) ⚡ KUKKUPALLO-KULMA -kyltti
+      if (lowAngle) {
+        const pulseBright = Math.sin(nowSec * 18) > 0;
+        ctx.save();
+        roundRectPath(LOGIC_W * 0.5 - 102, FLOOR_Y - 50, 204, 28, 14);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = pulseBright ? '#fbbf24' : '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '800 11.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = pulseBright ? '#fde68a' : '#fbbf24';
+        ctx.fillText('⚡ KUKKUPALLO-KULMA', LOGIC_W * 0.5, FLOOR_Y - 36);
+        ctx.restore();
+      } else if (state.kukkupalloLocked && state.tryingLockedKukkupallo) {
+        // Täysin peittävä lukitusilmoitus
+        ctx.save();
+        roundRectPath(LOGIC_W * 0.5 - 124, FLOOR_Y - 50, 248, 28, 14);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('🔒 Kukkupallo vasta seuraavalla', LOGIC_W * 0.5, FLOOR_Y - 36);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Lentävät pallot
+    for (const b of state.balls) {
+      for (let t = 0; t < b.trail.length; t++) {
+        const ratio = (t + 1) / b.trail.length;
+        ctx.fillStyle = `rgba(56, 189, 248, ${ratio * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(b.trail[t].x, b.trail[t].y, BALL_RADIUS * ratio * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, BALL_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Laukaisupisteen pallo & lukumäärä
+    const baseBallY = FLOOR_Y - BALL_RADIUS;
+    if (state.phase === 'AIMING' || state.phase === 'SHIFTING' || state.phase === 'START' || state.ballsToFire > 0) {
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(state.launchX, baseBallY, BALL_RADIUS + 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(state.launchX, baseBallY, BALL_RADIUS - 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      const countDisplay = state.phase === 'SHOOTING' ? state.ballsToFire : state.totalBalls;
+      if (countDisplay > 0) {
+        ctx.font = '800 11.5px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.textAlign = 'center';
+        ctx.fillText(`x${countDisplay}`, state.launchX, FLOOR_Y + 16);
+      }
+      ctx.restore();
+    }
+
+    // Ensimmäisen pudonneen pallon laskeutumismerkki
+    if (state.phase === 'SHOOTING' && state.nextLaunchX !== null) {
+      ctx.save();
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(state.nextLaunchX, baseBallY, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Shokkiaaltorenkaat
+    for (const sw of state.shockwaves) {
+      if (sw.delay > 0) continue;
+      const prog = 1 - sw.life / sw.maxLife;
+      const radius = 12 + (sw.maxR - 12) * easeOutCubic(prog);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - prog);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 5 * (1 - prog * 0.65);
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Partikkelit
+    for (const pt of state.particles) {
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      roundRectPath(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size, 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Kelluvat tekstit
+    for (const pop of state.popups) {
+      const alpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+    }
+
+    // 100 % peittävä, vilkkuva 🔥 KUKKUPALLO! 🔥 -banneri (ei läpinäkyvyyttä)
+    if (state.kukkupalloBanner && state.kukkupalloBanner.life > 0) {
+      const kb = state.kukkupalloBanner;
+      const progress = 1 - kb.life / kb.maxLife;
+      const blink = Math.sin(nowSec * 34) > 0;
+      const scale = 0.88 + 0.16 * Math.sin(Math.min(1, progress * 4) * Math.PI * 0.5);
+      const bannerY = LOGIC_H * 0.43 - progress * 22;
+
+      ctx.save();
+      ctx.translate(LOGIC_W * 0.5, bannerY);
+      ctx.scale(scale, scale);
+
+      roundRectPath(-140, -28, 280, 56, 16);
+      ctx.fillStyle = blink ? '#fbbf24' : '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = blink ? '#ffffff' : '#fbbf24';
+      ctx.stroke();
+
+      ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = blink ? '#0f172a' : '#fbbf24';
+      ctx.fillText('🔥 KUKKUPALLO! 🔥', 0, 1);
+      ctx.restore();
+    }
+
+    // 100 % peittävä punareunainen "Täysin tarpeeton riski" -banneri
+    if (state.riskBanner && state.riskBanner.life > 0) {
+      const rb = state.riskBanner;
+      const progress = 1 - rb.life / rb.maxLife;
+      const scale = 0.9 + 0.12 * Math.sin(Math.min(1, progress * 4) * Math.PI * 0.5);
+      const bannerY = LOGIC_H * 0.43 - progress * 20;
+
+      ctx.save();
+      ctx.translate(LOGIC_W * 0.5, bannerY);
+      ctx.scale(scale, scale);
+
+      roundRectPath(-148, -26, 296, 52, 16);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fb7185';
+      ctx.stroke();
+
+      ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText('Täysin tarpeeton riski', 0, 1);
+      ctx.restore();
+    }
+
+    // Sykkivä 💪 TAISTELE LEKSA! 💪 -banneri
+    if (state.leksaBanner && state.leksaBanner.life > 0) {
+      const lb = state.leksaBanner;
+      const progress = 1 - lb.life / lb.maxLife;
+      const pulse = 1 + 0.06 * Math.sin(nowSec * 22);
+      const bannerY = LOGIC_H * 0.54 - progress * 16;
+
+      ctx.save();
+      ctx.translate(LOGIC_W * 0.5, bannerY);
+      ctx.scale(pulse, pulse);
+
+      roundRectPath(-144, -25, 288, 50, 16);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#fb923c';
+      ctx.stroke();
+
+      ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fdba74';
+      ctx.fillText('💪 TAISTELE LEKSA! 💪', 0, 1);
+      ctx.restore();
+    }
+
+    // Kultainen välähdys & 💥 KENTTÄ TYHJÄ! 💥 -banneri
+    if (state.screenFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(251, 191, 36, ${state.screenFlash * 0.34})`;
+      ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+      ctx.restore();
+    }
+
+    if (state.clearBanner && state.clearBanner.life > 0) {
+      const cb = state.clearBanner;
+      const progress = 1 - cb.life / cb.maxLife;
+      const scale = 0.86 + 0.2 * Math.sin(Math.min(1, progress * 3.5) * Math.PI * 0.5);
+      const bannerY = LOGIC_H * 0.34 - progress * 18;
+
+      ctx.save();
+      ctx.translate(LOGIC_W * 0.5, bannerY);
+      ctx.scale(scale, scale);
+
+      roundRectPath(-146, -28, 292, 56, 18);
+      ctx.fillStyle = '#0b1020';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#34d399';
+      ctx.stroke();
+
+      ctx.font = '800 21px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('💥 KENTTÄ TYHJÄ! 💥', 0, 1);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 11. KÄYTTÖLIITTYMÄN PÄIVITYS & PAINIKKEET
+  // =========================================================================
+  function updateHUD() {
+    ui.round.textContent = String(state.round);
+    ui.best.textContent = String(state.best);
+    ui.balls.textContent = String(state.totalBalls);
+
+    ui.btnSpeed.textContent = state.speedMult === 3 ? '⏩ Nopeus: 3x' : '⏩ Nopeus: 1x';
+    ui.btnSpeed.classList.toggle('active-fast', state.speedMult === 3);
+
+    const canRecall = state.phase === 'SHOOTING' && !state.recalling;
+    ui.btnRecall.disabled = !canRecall;
+    ui.btnRecall.textContent = state.recalling ? '⬇ Pudotetaan...' : '⬇ Pudota pallot';
+
+    if (state.phase === 'AIMING') {
+      ui.statusHint.textContent = 'Vedä tai napauta tähdätäksesi';
+    } else if (state.phase === 'SHOOTING') {
+      ui.statusHint.textContent = state.recalling
+        ? 'Kootaan palloja...'
+        : `Sarjatuli (${state.speedMult}x)`;
+    } else if (state.phase === 'SHIFTING') {
+      ui.statusHint.textContent = 'Uusi rivi laskeutuu...';
+    } else {
+      ui.statusHint.textContent = 'Valmis lentoon';
+    }
+  }
+
+  function toggleSpeed() {
+    state.speedMult = state.speedMult === 1 ? 3 : 1;
+    updateHUD();
+  }
+
+  ui.btnFullscreen.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFullscreen();
+  });
+
+  ui.btnSound.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    sfx.muted = !sfx.muted;
+    ui.soundIcon.textContent = sfx.muted ? '🔇' : '🔊';
+  });
+
+  ui.shootControls.addEventListener('pointerdown', (e) => e.stopPropagation());
+  ui.btnSpeed.addEventListener('pointerdown', (e) => e.stopPropagation());
+  ui.btnRecall.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  ui.btnSpeed.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleSpeed();
+  });
+
+  ui.btnRecall.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    recallBalls();
+  });
+
+  ui.btnPlay.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startNewGame();
+  });
+
+  ui.btnRestart.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startNewGame();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && state.phase === 'SHOOTING') {
+      e.preventDefault();
+      recallBalls();
+    } else if ((e.key === 'f' || e.key === 'F') && state.phase === 'SHOOTING') {
+      toggleSpeed();
+    }
+  });
+
+  // =========================================================================
+  // 12. PÄÄSILMUKKA
+  // =========================================================================
+  let lastTimestamp = performance.now();
+
+  function loop(timestamp) {
+    const rawDt = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+    const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+    if (state.phase === 'SHOOTING') {
+      stepShooting(dt);
+    } else if (state.phase === 'SHIFTING') {
+      state.shiftProgress += dt * 4.5 * Math.min(2, state.speedMult);
+      if (state.shiftProgress >= 1) {
+        finishShiftDown();
+      }
+    }
+
+    for (const blk of state.blocks) {
+      if (blk.hitFlash > 0) blk.hitFlash = Math.max(0, blk.hitFlash - dt * 6);
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 360 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+
+    for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+      const sw = state.shockwaves[i];
+      if (sw.delay > 0) {
+        sw.delay -= dt;
+        continue;
+      }
+      sw.life -= dt;
+      if (sw.life <= 0) state.shockwaves.splice(i, 1);
+    }
+
+    if (state.screenFlash > 0) {
+      state.screenFlash = Math.max(0, state.screenFlash - dt * 1.8);
+    }
+
+    if (state.clearBanner) {
+      state.clearBanner.life -= dt;
+      if (state.clearBanner.life <= 0) state.clearBanner = null;
+    }
+
+    if (state.kukkupalloBanner) {
+      state.kukkupalloBanner.life -= dt;
+      if (state.kukkupalloBanner.life <= 0) state.kukkupalloBanner = null;
+    }
+
+    if (state.riskBanner) {
+      state.riskBanner.life -= dt;
+      if (state.riskBanner.life <= 0) state.riskBanner = null;
+    }
+
+    if (state.leksaBanner) {
+      state.leksaBanner.life -= dt;
+      if (state.leksaBanner.life <= 0) state.leksaBanner = null;
+    }
+
+    if (state.shakeTime > 0) {
+      state.shakeTime = Math.max(0, state.shakeTime - dt);
+    }
+
+    render(timestamp / 1000);
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = function () {
+    updateStartBestDisplay();
+    resizeCanvas();
+    updateHUD();
+    lastTimestamp = performance.now();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
