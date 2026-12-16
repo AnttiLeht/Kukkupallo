@@ -294,6 +294,26 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .start-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      margin-bottom: 6px;
+    }
+
+    .start-heading .modal-title {
+      margin: 0;
+      font-size: clamp(20px, 7.5vw, 28px);
+    }
+
+    .game-version {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .modal-sub {
       margin: 0 0 14px;
       font-size: 13px;
@@ -447,7 +467,10 @@
       <div class="overlay" id="start-overlay">
         <div class="modal-card">
           <div class="badge-pill">✦ Lentomatka-klassikko</div>
-          <h1 class="modal-title">KUKKUPALLO</h1>
+          <div class="start-heading">
+            <h1 class="modal-title">KUKKUPALLO</h1>
+            <span class="game-version">v1.0</span>
+          </div>
           <div class="best-pill hidden" id="start-best-pill">🏆 Ennätys: <span id="start-best-val">0</span></div>
           <p class="modal-sub">Riko laskeutuvat numeropalikat ennen kuin ne saavuttavat punaisen vaararajan.</p>
           <div class="rules-list">
@@ -465,7 +488,7 @@
             </div>
             <div class="rule-item">
               <span class="rule-icon ri-mile">★</span>
-              <span>Erikoisanimaatiot tasoilla 30, 50 ja 100!</span>
+              <span>Erikoisanimaatiot tasoilla 30, 50, 75 ja 100!</span>
             </div>
           </div>
           <button class="primary-btn" id="btn-play" type="button">Pelaa</button>
